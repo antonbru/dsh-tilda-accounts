@@ -1,1 +1,1 @@
-![Tilda accounts: account cards, active badge and live connection status](preview.svg)
+![Страница «Учётки Tilda» в DeepSeek Harness: список учёток, активная учётка и статус подключения](screenshots/accounts.png)
