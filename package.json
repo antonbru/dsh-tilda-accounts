@@ -1,8 +1,8 @@
 {
   "name": "dsh-tilda-accounts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Tilda MCP accounts for DeepSeek Harness: add, store and switch client Tilda accounts from Settings, a composer chip, or /tilda.",
+  "description": "Tilda MCP accounts for DeepSeek Harness: add, store and switch client Tilda accounts from the sidebar, Settings, a composer chip, or /tilda.",
   "license": "MIT",
   "author": "Anton Belitsky",
   "repository": {

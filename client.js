@@ -252,7 +252,7 @@ window.__ModuleLoader__.load({
     const CSS = `
 .ta-section { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; color: var(--dsw-alias-label-primary); }
 .ta-hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }
-.ta-hero-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.ta-hero-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; background: #1a1a1a; color: #ffffff; display: flex; align-items: center; justify-content: center; }
 .ta-hero-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 240px; }
 .ta-title { font-size: 19px; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; }
 .ta-desc { color: var(--dsw-alias-label-tertiary); font-size: 13px; line-height: 19px; }
@@ -324,6 +324,10 @@ window.__ModuleLoader__.load({
 .ta-option-meta { color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
 .ta-panel-note { color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; padding: 2px 9px 4px; }
 .ta-panel-status { display: flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; padding: 4px 9px 2px; border-top: 1px solid var(--dsw-alias-border-l1); margin-top: 4px; }
+.ta-mainpage { box-sizing: border-box; width: 100%; height: 100%; overflow: auto; padding: 28px 24px 48px; }
+.ta-mainpage-inner { display: flex; justify-content: center; }
+.ta-sidebar-trailing { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.ta-sidebar-name { max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 560px) { .ta-grid { grid-template-columns: 1fr; } .ta-actions { justify-content: flex-start; } .ta-search { width: 100%; max-width: none; } .ta-toolbar { flex-wrap: wrap; } }
 `
 
@@ -446,7 +450,7 @@ window.__ModuleLoader__.load({
       const header = h(
         'div',
         { className: 'ta-hero' },
-        h('div', { className: 'ta-hero-icon', 'aria-hidden': true }, 'T'),
+        h('div', { className: 'ta-hero-icon', 'aria-hidden': true }, h(TildaMark, { size: 26 })),
         h(
           'div',
           { className: 'ta-hero-text' },
@@ -881,6 +885,45 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function TildaMark(props) {
+      const size = (props && props.size) || 16
+      return h(
+        'svg',
+        { width: size, height: size, viewBox: '0 0 560 560', fill: 'currentColor', 'aria-hidden': 'true' },
+        h('path', { d: 'M290,258.59V393.44H264.81V249.12Z' }),
+        h('path', { d: 'M189.47,246c0-34.49,18.81-53.29,40.85-53.29s25.15,3.11,50.18,15.69,31.38,15.69,44,15.69,18.8-9.47,18.8-28.27h21.91c3.11,37.6-18.8,53.29-40.84,53.29s-28.27-3.11-50.18-15.69-28.27-15.69-40.85-15.69-18.8,9.47-21.91,31.38Z' }),
+        h('path', { d: 'M280.5,475C173.27,475,86,387.73,86,280.5S173.27,86,280.5,86,475,173.27,475,280.5,387.73,475,280.5,475Zm0-376.42c-100.36,0-181.92,81.56-181.92,181.92S180.14,462.42,280.5,462.42,462.42,380.86,462.42,280.5,380.86,98.58,280.5,98.58Z' }),
+      )
+    }
+
+    function TildaSidebarIcon(props) {
+      return h(TildaMark, { size: (props && props.size) || 16 })
+    }
+
+    function TildaSidebarTrailing(props) {
+      const t = props.t
+      const { state } = useTilda(props.ops)
+      const host = state.status === 'ready' ? state.host : null
+      if (!host) return null
+      const name = host.account && host.account.name ? String(host.account.name) : ''
+      const connected = !!host.connected
+      const label = name + (name ? ' · ' : '') + (connected ? t('statusOk') : host.error ? t('statusWarn') : t('statusOff'))
+      return h(
+        'span',
+        { className: 'ta-sidebar-trailing', title: label },
+        h('span', { className: 'ta-chip-dot', 'data-state': connected ? 'ok' : 'warn', 'aria-hidden': 'true' }),
+        props.wide && name ? h('span', { className: 'ta-sidebar-name' }, name) : null,
+      )
+    }
+
+    function TildaMainPage(props) {
+      return h(
+        'div',
+        { className: 'ta-mainpage' },
+        h('div', { className: 'ta-mainpage-inner' }, h(TildaSettingsPage, props)),
+      )
+    }
+
     /* ------------------------------------------------------------------ plugin */
 
     function apply(ctx) {
@@ -944,6 +987,39 @@ window.__ModuleLoader__.load({
             inject: injected,
           },
           TildaChip,
+        ),
+      )
+
+      const panelId = 'tilda-accounts'
+      ctx.slots.inject('sidebar.panellist', () =>
+        ctx.slots.register(
+          {
+            name: 'sidebar.panellist',
+            id: panelId,
+            order: 30,
+            label: () => translate('nav'),
+          },
+          TildaSidebarIcon,
+        ),
+      )
+      ctx.slots.inject('sidebar.panellist.trailing', () =>
+        ctx.slots.register(
+          {
+            name: 'sidebar.panellist.trailing',
+            id: panelId,
+            inject: injected,
+          },
+          TildaSidebarTrailing,
+        ),
+      )
+      ctx.slots.inject('main', () =>
+        ctx.slots.register(
+          {
+            name: 'main',
+            key: panelId,
+            inject: injected,
+          },
+          TildaMainPage,
         ),
       )
     }
