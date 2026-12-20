@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Tilda accounts settings: account cards, active badge and live connection status">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c31"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16233a"/>
+      <stop offset="1" stop-color="#101a2c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" rx="18" fill="url(#bg)"/>
+  <circle cx="592" cy="46" r="92" fill="#1d4ed8" opacity="0.12"/>
+  <circle cx="40" cy="288" r="76" fill="#22c55e" opacity="0.08"/>
+
+  <rect x="24" y="22" width="42" height="42" rx="12" fill="#f8fafc"/>
+  <path d="M35 33h20v5h-7v14h-6V38h-7z" fill="#0f172a"/>
+  <circle cx="59" cy="58" r="5.5" fill="#22c55e"/>
+  <text x="80" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="600" fill="#f8fafc">Tilda accounts</text>
+  <text x="80" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="11.5" fill="#94a3b8">One active project for every Tilda MCP tool</text>
+
+  <rect x="456" y="26" width="160" height="28" rx="14" fill="#0c2a1d" stroke="#166534"/>
+  <circle cx="474" cy="40" r="4" fill="#22c55e"/>
+  <text x="486" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="11" fill="#86efac">Connected · 74 tools</text>
+
+  <rect x="24" y="88" width="592" height="56" rx="14" fill="url(#card)" stroke="#1e293b"/>
+  <circle cx="52" cy="116" r="17" fill="#1e293b"/>
+  <text x="52" y="121" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">A</text>
+  <text x="82" y="113" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#f1f5f9">Acme Studio</text>
+  <text x="82" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#94a3b8">acme.ru · key set</text>
+  <rect x="486" y="105" width="52" height="22" rx="11" fill="#0c2a1d" stroke="#166534"/>
+  <text x="512" y="119" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10" fill="#86efac">Active</text>
+  <rect x="548" y="105" width="54" height="22" rx="8" fill="transparent" stroke="#334155"/>
+  <text x="575" y="119" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10" fill="#cbd5e1">Key</text>
+
+  <rect x="24" y="152" width="592" height="56" rx="14" fill="url(#card)" stroke="#1e293b"/>
+  <circle cx="52" cy="180" r="17" fill="#1e293b"/>
+  <text x="52" y="185" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">N</text>
+  <text x="82" y="177" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#f1f5f9">North Hotel</text>
+  <text x="82" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#94a3b8">north-hotel.ru · key set</text>
+  <rect x="466" y="169" width="136" height="22" rx="8" fill="transparent" stroke="#334155"/>
+  <text x="534" y="183" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10" fill="#cbd5e1">Make active</text>
+
+  <rect x="24" y="216" width="592" height="56" rx="14" fill="url(#card)" stroke="#1e293b"/>
+  <circle cx="52" cy="244" r="17" fill="#1e293b"/>
+  <text x="52" y="249" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">B</text>
+  <text x="82" y="241" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="500" fill="#f1f5f9">Boutique Lab</text>
+  <text x="82" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#94a3b8">no project · key set</text>
+  <rect x="466" y="233" width="136" height="22" rx="8" fill="transparent" stroke="#334155"/>
+  <text x="534" y="247" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10" fill="#cbd5e1">Make active</text>
+</svg>

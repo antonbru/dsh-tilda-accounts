@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "Tilda: accounts",
-    "description": "Client Tilda MCP accounts: add, remove and switch the active account."
+    "title": "Tilda accounts",
+    "description": "Keep several client Tilda MCP keys in DeepSeek Harness and switch the active one from Settings → Tilda, the composer chip, or /tilda. Each account is a project-scoped Tilda key; the mcp__tilda__* tools always act on the active account. The plugin shows the live connection state and stores keys as secrets in the profile configuration.",
+    "detail": "docs/DETAIL.md"
   }
 }

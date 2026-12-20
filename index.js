@@ -28,6 +28,7 @@ export const inject = ['tools', 'loader', 'commands', 'configEditor']
 /** MCP namespace owned by this plugin. */
 const SERVER = 'tilda'
 const TOOL_PREFIX = `mcp__${SERVER}__`
+const STATUS_ROUTE = '/_tilda-accounts/status'
 const HELP = [
   'Учётки Tilda MCP:',
   '/tilda — список учёток',
@@ -71,13 +72,20 @@ export function apply(ctx, config) {
   const activeId = () => cleanText(readField(config.activeId))
   const activeAccount = () => accounts().find((account) => account.id === activeId())
 
-  const countTools = () => {
+  // DSH 0.3 replaced `ctx.tools.schemas()` with `ctx.tools.getAll()`. Support both
+  // so the plugin works on 0.2.x and 0.3.x (the manifest allows both).
+  const listTools = () => {
     try {
-      return ctx.tools.schemas().filter((schema) => String(schema.name).startsWith(TOOL_PREFIX)).length
+      if (typeof ctx.tools.getAll === 'function') return ctx.tools.getAll()
+      if (typeof ctx.tools.schemas === 'function') return ctx.tools.schemas()
     } catch {
-      return 0
+      /* the tool registry is not ready yet — report zero until the next read */
     }
+    return []
   }
+
+  const countTools = () =>
+    listTools().filter((tool) => String(tool && tool.name).startsWith(TOOL_PREFIX)).length
 
   const unmount = async () => {
     const fiber = state.fiber
@@ -114,18 +122,51 @@ export function apply(ctx, config) {
       state.error = undefined
       ctx.logger.info(`tilda-accounts: active "${account.name}" (${String(state.toolCount)} tools)`)
     } catch (error) {
-      state.error = safeErrorMessage(error)
+      state.error = errorChainText(error)
       ctx.logger.warn(`tilda-accounts: connection for "${account.name}" failed: ${state.error}`)
+      retrySoon()
     }
   }
 
+  /** Flatten the MCP client's error cause chain so the UI shows the real reason. */
+  const errorChainText = (error) => {
+    const parts = []
+    let current = error
+    for (let depth = 0; depth < 6 && current; depth += 1) {
+      const message = safeErrorMessage(current)
+      if (message && !parts.some((part) => part.includes(message))) parts.push(message)
+      if (current.code && !parts.includes(String(current.code))) parts.push(String(current.code))
+      current = current.cause
+    }
+    return parts.join(' — ')
+  }
+
   let queue = Promise.resolve()
+  let retryTimer
+  let disposed = false
+  const RETRY_DELAY_MS = 15000
+
   const schedule = () => {
+    if (retryTimer) {
+      clearTimeout(retryTimer)
+      retryTimer = undefined
+    }
     queue = queue.then(sync).catch((error) => {
-      state.error = safeErrorMessage(error)
+      state.error = errorChainText(error)
       ctx.logger.warn(`tilda-accounts: sync failed: ${state.error}`)
+      retrySoon()
     })
     return queue
+  }
+
+  /** A failed first connect (e.g. a transient Tilda network error) must not stay dead until reload. */
+  const retrySoon = () => {
+    if (disposed || retryTimer) return
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined
+      void schedule()
+    }, RETRY_DELAY_MS)
+    if (typeof retryTimer.unref === 'function') retryTimer.unref()
   }
 
   const listText = () => {
@@ -166,7 +207,7 @@ export function apply(ctx, config) {
       `Ключ: ${account.token ? 'задан' : 'не задан'}`,
     ]
     if (state.error) lines.push(`Подключение: ошибка — ${state.error}`)
-    else if (state.fiber) lines.push(`Подключение: есть, инструментов ${TOOL_PREFIX}*: ${String(state.toolCount)}`)
+    else if (state.fiber) lines.push(`Подключение: есть, инструментов ${TOOL_PREFIX}*: ${String(countTools())}`)
     else lines.push('Подключение: нет')
     return lines.join('\n')
   }
@@ -180,6 +221,20 @@ export function apply(ctx, config) {
     if (state.error) parts.push('Подключение к Tilda сейчас не установлено; проверьте /tilda status.')
     parts.push('Сменить учётку: /tilda use <id|имя>.')
     return parts.join(' ')
+  }
+
+  const statusPayload = () => {
+    const account = activeAccount()
+    const connected = Boolean(state.fiber && !state.error)
+    return {
+      ok: true,
+      activeId: activeId(),
+      account: account ? { id: account.id, name: account.name, project: account.project } : null,
+      accounts: accounts().length,
+      connected,
+      toolCount: connected ? countTools() : 0,
+      error: state.error ? safeErrorMessage(state.error) : '',
+    }
   }
 
   const setActive = async (id) => {
@@ -256,9 +311,16 @@ export function apply(ctx, config) {
 
   /* --------------------------------------------------------------- lifecycle */
 
-  ctx.effect(() => () => unmount(), 'tilda-accounts:mcp')
+  ctx.effect(() => () => {
+    disposed = true
+    if (retryTimer) clearTimeout(retryTimer)
+    return unmount()
+  }, 'tilda-accounts:mcp')
   ctx.on('loader/volatile-update', () => {
     void schedule()
+  })
+  ctx.on('tools/change', () => {
+    if (state.fiber) state.toolCount = countTools()
   })
   void schedule()
 
@@ -271,6 +333,51 @@ export function apply(ctx, config) {
       interpolate: false,
       text: promptText,
     })
+  })
+
+  /* ---------------------------------------------------- local status route */
+
+  ctx.inject(['webServer'], (inner) => {
+    const originAllowed = (req) => {
+      const origin = req.headers && req.headers.origin
+      if (!origin) return true
+      let host = ''
+      try {
+        host = new URL(String(origin)).host
+      } catch {
+        return false
+      }
+      const requestHost = String((req.headers && req.headers.host) || '')
+      if (requestHost && host === requestHost) return true
+      try {
+        return host === new URL(inner.webServer.getOrigin()).host
+      } catch {
+        return false
+      }
+    }
+    inner.effect(
+      () =>
+        inner.webServer.register({
+          kind: 'exact',
+          path: STATUS_ROUTE,
+          handler: (req, res) => {
+            const send = (status, payload) => {
+              res.statusCode = status
+              res.setHeader('content-type', 'application/json; charset=utf-8')
+              res.setHeader('cache-control', 'no-store')
+              res.end(JSON.stringify(payload))
+            }
+            if (!originAllowed(req)) return send(403, { ok: false, error: 'Чужой origin запрещён.' })
+            if (req.method !== 'GET') return send(405, { ok: false, error: 'Только GET.' })
+            try {
+              return send(200, statusPayload())
+            } catch (error) {
+              return send(500, { ok: false, error: safeErrorMessage(error) })
+            }
+          },
+        }),
+      'tilda-accounts:route:status',
+    )
   })
 
   ctx.inject(['settings'], (inner) => {
