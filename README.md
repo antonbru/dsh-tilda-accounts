@@ -51,7 +51,7 @@ dsh plugin --profile desktop add github:antonbru/dsh-tilda-accounts
 
 ## Совместимость
 
-Проверено на DeepSeek Harness 0.3.0-rc.4. В `package.json` заявлена совместимость с `0.2.1-rc.2` и ветками 0.2.x / 0.3.x.
+Проверено на DeepSeek Harness 0.4.0-rc.2. В `package.json` заявлена совместимость с веткой 0.4.x (`engines.dsh: ^0.4.0-rc.2`). Версии DSH 0.2.x и 0.3.x больше не поддерживаются.
 
 ## Разработка
 

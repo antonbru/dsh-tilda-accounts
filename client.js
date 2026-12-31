@@ -1027,7 +1027,7 @@ window.__ModuleLoader__.load({
     return {
       NS,
       apply,
-      inject: ['slots', 'locale', 'remote', 'remote.settings'],
+      inject: ['slots', 'locale', 'remote', 'remote:settings'],
     }
   },
 })
